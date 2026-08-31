@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Berpikir Komputasional</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'cyber-bg': '#0f172a', /* slate-900 */
+                        'cyber-panel': '#1e293b', /* slate-800 */
+                        'cyber-panel-light': '#334155', /* slate-700 */
+                        'cyber-cyan': '#06b6d4', /* cyan-500 */
+                        'cyber-cyan-hover': '#0891b2', /* cyan-600 */
+                        'cyber-orange': '#f97316', /* orange-500 */
+                        'cyber-text': '#f8fafc', /* slate-50 */
+                        'cyber-muted': '#94a3b8', /* slate-400 */
+                        'cyber-border': '#475569', /* slate-600 */
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'sans-serif'],
+                        'mono': ['Share Tech Mono', 'monospace'],
+                    },
+                    boxShadow: {
+                        'neon-cyan': '0 0 10px rgba(6, 182, 212, 0.5), inset 0 0 5px rgba(6, 182, 212, 0.3)',
+                        'neon-orange': '0 0 10px rgba(249, 115, 22, 0.5), inset 0 0 5px rgba(249, 115, 22, 0.3)',
+                        'panel': '0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.3)',
+                    },
+                    backgroundImage: {
+                        'scanline': 'linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.1))',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0b1120;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(6, 182, 212, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(249, 115, 22, 0.05) 0%, transparent 50%);
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+
+        /* Overlay for scanline effect */
+        .scanlines {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.3;
+        }
+
+        .clip-path-panel {
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%);
+        }
+        
+        .clip-path-button {
+            clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+        }
+
+        .glitch-effect:hover {
+            animation: glitch 0.2s linear infinite;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0) }
+            20% { transform: translate(-2px, 1px) }
+            40% { transform: translate(-1px, -1px) }
+            60% { transform: translate(2px, 1px) }
+            80% { transform: translate(1px, -1px) }
+            100% { transform: translate(0) }
+        }
+
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+            border: 1px solid #475569; /* cyber-border */
+            background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: #06b6d4; /* cyber-cyan */
+            box-shadow: inset 0 0 10px rgba(6, 182, 212, 0.2);
+            transform: translateX(5px);
+        }
+
+        .option-btn.selected {
+            border-color: #06b6d4;
+            background: rgba(6, 182, 212, 0.1);
+            box-shadow: inset 0 0 15px rgba(6, 182, 212, 0.3);
+        }
+
+        .option-btn.correct {
+            border-color: #10b981; /* emerald-500 */
+            background: rgba(16, 185, 129, 0.1);
+            box-shadow: inset 0 0 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .option-btn.wrong {
+            border-color: #ef4444; /* red-500 */
+            background: rgba(239, 68, 68, 0.1);
+            box-shadow: inset 0 0 15px rgba(239, 68, 68, 0.3);
+        }
+
+        .progress-bar-fill {
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background: linear-gradient(90deg, #06b6d4, #38bdf8);
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.8);
+        }
+
+        /* Dotted border for case study box */
+        .case-study-box {
+            background-image: linear-gradient(to right, #475569 50%, transparent 50%), linear-gradient(to right, #475569 50%, transparent 50%), linear-gradient(to bottom, #475569 50%, transparent 50%), linear-gradient(to bottom, #475569 50%, transparent 50%);
+            background-size: 10px 1px, 10px 1px, 1px 10px, 1px 10px;
+            background-position: 0 0, 0 100%, 0 0, 100% 0;
+            background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+        }
+
+        /* Custom Scrollbar for results */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569; 
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased text-cyber-text p-4 md:p-8 flex justify-center items-start min-h-screen">
+    <div class="scanlines bg-scanline"></div>
+
+    <main class="w-full max-w-5xl mx-auto relative z-10">
+        
+        <!-- Header Top -->
+        <div class="text-cyber-muted text-xs md:text-sm font-mono mb-4 tracking-wider uppercase flex items-center gap-2">
+            <i class="fa-solid fa-microchip"></i> INFORMATIKA <span class="text-cyber-border">|</span> Kuis Berpikir Komputasional Kelas VII
+        </div>
+
+        <!-- Main Card -->
+        <div class="bg-cyber-bg border border-cyber-border rounded-xl shadow-panel overflow-hidden clip-path-panel flex flex-col">
+            
+            <!-- Dashboard Header Section -->
+            <div class="p-6 md:p-8 border-b border-cyber-border/50 flex flex-col md:flex-row gap-6 items-center justify-between relative bg-gradient-to-r from-cyber-panel to-cyber-bg">
+                <!-- Background decorative lines -->
+                <div class="absolute inset-0 pointer-events-none opacity-20" style="background-image: repeating-linear-gradient(45deg, #06b6d4 0, #06b6d4 1px, transparent 0, transparent 50%); background-size: 20px 20px;"></div>
+
+                <div class="flex gap-6 items-center relative z-10 w-full md:w-auto">
+                    <!-- Icon/Image Placeholder -->
+                    <div class="w-24 h-24 rounded-lg bg-cyber-panel-light border border-cyber-cyan/50 shadow-neon-cyan flex items-center justify-center shrink-0">
+                         <i class="fa-solid fa-network-wired text-4xl text-cyber-cyan"></i>
+                    </div>
+                    
+                    <div class="flex-1">
+                        <div class="inline-block border border-cyber-cyan text-cyber-cyan text-xs font-mono px-3 py-1 rounded-full mb-3 shadow-[0_0_8px_rgba(6,182,212,0.3)] uppercase tracking-widest">
+                            <i class="fa-solid fa-satellite-dish mr-2 animate-pulse"></i> Modul Evaluasi
+                        </div>
+                        <h1 class="text-2xl md:text-3xl font-bold text-white mb-2 tracking-tight">Kuis Berpikir Komputasional</h1>
+                        <p class="text-cyber-muted text-sm md:text-base leading-relaxed">Asah kemampuan Dekomposisi, Pengenalan Pola, Abstraksi, dan Algoritma melalui berbagai skenario analitis.</p>
+                    </div>
+                </div>
+
+                <!-- Score Display -->
+                <div class="relative z-10 border border-cyber-orange/50 bg-cyber-bg rounded-lg p-4 w-full md:w-48 flex flex-col items-end justify-center shadow-neon-orange clip-path-panel">
+                    <span class="text-cyber-orange text-xs font-mono font-bold tracking-widest uppercase mb-1">Skor Total</span>
+                    <span id="score-display" class="text-4xl font-mono font-bold text-white">00</span>
+                </div>
+            </div>
+
+            <!-- Progress Bar Section -->
+            <div id="progress-container" class="px-6 md:px-8 py-4 bg-cyber-panel border-b border-cyber-border/50 hidden">
+                <div class="flex justify-between items-center text-xs font-mono text-cyber-cyan mb-2 font-bold tracking-widest uppercase">
+                    <span>Progres <i class="fa-solid fa-spinner fa-spin-pulse ml-1 opacity-50"></i></span>
+                    <span id="question-tracker">SOAL 01 / 20</span>
+                </div>
+                <div class="w-full bg-cyber-bg h-2 rounded-full overflow-hidden border border-cyber-border/50">
+                    <div id="progress-bar" class="h-full progress-bar-fill w-0"></div>
+                </div>
+            </div>
+
+            <!-- Content Area (Screens) -->
+            <div class="p-6 md:p-8 bg-cyber-bg relative min-h-[400px] flex flex-col">
+                
+                <div id="start-screen" class="text-center flex flex-col items-center justify-center flex-1 py-10 fade-in">
+                    <i class="fa-solid fa-robot text-6xl text-cyber-muted mb-6"></i>
+                    <h2 class="text-2xl font-bold text-white mb-4">Sistem Siap Diinisialisasi</h2>
+                    <p class="text-cyber-muted max-w-lg mb-8 leading-relaxed">Kuis ini terdiri dari 20 pertanyaan pilihan ganda. Baca dengan teliti, analisis masalahnya, dan pilih jawaban yang paling optimal.</p>
+                    <button id="start-btn" class="clip-path-button bg-cyber-cyan hover:bg-cyber-cyan-hover text-cyber-bg font-bold py-3 px-10 text-lg transition-colors shadow-neon-cyan flex items-center gap-3">
+                        Mulai Simulasi <i class="fa-solid fa-power-off"></i>
+                    </button>
+                </div>
+
+                <div id="quiz-screen" class="hidden flex-1 flex flex-col md:flex-row gap-6 md:gap-8 fade-in">
+                    <!-- Left Column: Context/Category -->
+                    <div class="w-full md:w-5/12 lg:w-1/3 flex flex-col">
+                        
+                        <div id="category-badge" class="inline-block border border-cyber-cyan text-cyber-cyan text-xs font-mono px-3 py-1 rounded-sm mb-4 self-start bg-cyber-cyan/10 uppercase tracking-widest font-bold">
+                            KATEGORI
+                        </div>
+                        
+                        <h3 id="question-context-title" class="text-xl font-bold text-white mb-4 leading-tight">
+                            Analisis Kasus
+                        </h3>
+                        
+                        <div class="case-study-box p-5 rounded-md bg-cyber-panel/50 text-cyber-muted text-sm leading-relaxed flex-1 border border-transparent">
+                             <div class="flex items-start gap-3">
+                                 <i class="fa-solid fa-terminal mt-1 text-cyber-cyan"></i>
+                                 <p id="question-context-text" class="font-mono text-xs md:text-sm">Menunggu data konteks...</p>
+                             </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Question & Options -->
+                    <div class="w-full md:w-7/12 lg:w-2/3 flex flex-col border-t md:border-t-0 md:border-l border-cyber-border/50 pt-6 md:pt-0 md:pl-8">
+                        <div class="mb-6">
+                            <p id="question-text" class="text-lg md:text-xl text-white font-medium leading-relaxed"></p>
+                        </div>
+                        
+                        <div id="options-container" class="flex flex-col gap-3 mb-8">
+                            <!-- Options injected by JS -->
+                        </div>
+
+                        <!-- Feedback and Next Action -->
+                        <div class="mt-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div id="feedback-message" class="text-sm font-bold opacity-0 transition-opacity flex-1 font-mono uppercase tracking-wide">
+                                <!-- Feedback text -->
+                            </div>
+                            <button id="next-btn" class="clip-path-button bg-cyber-cyan hover:bg-cyber-cyan-hover text-cyber-bg font-bold py-2.5 px-8 transition-colors shadow-neon-cyan hidden flex items-center gap-2 self-end sm:self-auto">
+                                Proses Berikutnya <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="end-screen" class="hidden flex-1 flex flex-col items-center justify-center py-8 fade-in">
+                    <div class="mb-6 text-center">
+                        <i class="fa-solid fa-check-circle text-5xl text-cyber-cyan mb-4 drop-shadow-[0_0_15px_rgba(6,182,212,0.8)]"></i>
+                        <h2 class="text-3xl font-bold text-white mb-2">Simulasi Selesai</h2>
+                        <p class="text-cyber-muted font-mono">Laporan Kinerja Pengguna</p>
+                    </div>
+                    
+                    <div class="bg-cyber-panel border border-cyber-border p-6 rounded-lg mb-8 text-center min-w-[300px] shadow-panel">
+                        <p class="text-cyber-muted mb-2 font-mono uppercase text-sm">Akurasi Sistem</p>
+                        <p class="text-5xl font-bold text-cyber-cyan mb-2" id="final-score-display">0%</p>
+                        <p class="text-sm text-cyber-muted" id="final-stats-display">Menjawab x dari y dengan benar</p>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <button id="review-btn" class="border border-cyber-cyan text-cyber-cyan hover:bg-cyber-cyan/10 font-bold py-2.5 px-6 rounded transition-colors font-mono uppercase text-sm">
+                            <i class="fa-solid fa-magnifying-glass mr-2"></i> Tinjau Log
+                        </button>
+                        <button id="restart-btn" class="clip-path-button bg-cyber-orange hover:bg-cyber-orange/80 text-cyber-bg font-bold py-2.5 px-6 transition-colors shadow-neon-orange font-mono uppercase text-sm flex items-center gap-2">
+                            Mulai Ulang <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="review-screen" class="hidden flex-1 flex flex-col w-full h-[600px] fade-in">
+                    <div class="flex justify-between items-center mb-6 pb-4 border-b border-cyber-border/50">
+                        <h2 class="text-2xl font-bold text-white flex items-center gap-3">
+                            <i class="fa-solid fa-list-check text-cyber-cyan"></i> Log Evaluasi
+                        </h2>
+                        <button id="close-review-btn" class="text-cyber-muted hover:text-white transition-colors">
+                            <i class="fa-solid fa-xmark text-xl"></i>
+                        </button>
+                    </div>
+                    
+                    <div id="review-container" class="overflow-y-auto pr-4 flex-1 space-y-4">
+                        <!-- Review items injected here -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="text-center text-cyber-muted/50 text-xs mt-6 font-mono pb-8">
+            <p>&copy; 2026 Sistem Evaluasi Informatika | Mode: V.7.0</p>
+        </div>
+    </main>
+
+    <script>
+        // Quiz Data - Array of objects
+        const quizData = [
+            {
+                category: "Dekomposisi",
+                contextTitle: "Kasus: Kepanitiaan Acara",
+                contextText: "Andi ditugaskan menjadi ketua panitia pentas seni sekolah. Untuk memudahkan pekerjaannya, ia membagi tugas menjadi beberapa bagian: seksi acara, seksi konsumsi, seksi dekorasi, dan seksi keamanan.",
+                question: "Konsep berpikir komputasional apa yang sedang diterapkan oleh Andi?",
+                options: [
+                    "Pengenalan pola",
+                    "Abstraksi informasi",
+                    "Pembuatan algoritma",
+                    "Dekomposisi masalah"
+                ],
+                correctAnswer: 3
+            },
+            {
+                category: "Pengenalan Pola",
+                contextTitle: "Kasus: Investigasi Waktu",
+                contextText: "Seorang detektif memperhatikan bahwa setiap kali terjadi pencurian di sebuah toko swalayan, kamera CCTV selalu mati pada rentang pukul 02.00 hingga 03.00 pagi. Detektif tersebut kemudian memfokuskan penyelidikan pada jam-jam tersebut.",
+                question: "Pendekatan yang dilakukan detektif merupakan contoh dari penerapan...",
+                options: [
+                    "Teknik pengenalan pola",
+                    "Dekomposisi sistem",
+                    "Pemrograman dasar",
+                    "Abstraksi visual"
+                ],
+                correctAnswer: 0
+            },
+            {
+                category: "Abstraksi",
+                contextTitle: "Kasus: Desain Peta Transportasi",
+                contextText: "Saat membuat peta jalur kereta api bawah tanah (MRT), pembuat peta hanya menggambar garis rute dan titik stasiun yang saling terhubung. Mereka mengabaikan detail seperti bentuk bangunan, jalan raya, atau kontur tanah di atasnya.",
+                question: "Dengan menghilangkan detail yang tidak relevan untuk navigasi rute, pembuat peta menggunakan teknik...",
+                options: [
+                    "Dekomposisi spasial",
+                    "Abstraksi informasi",
+                    "Algoritma pencarian rute",
+                    "Pengenalan pola garis"
+                ],
+                correctAnswer: 1
+            },
+            {
+                category: "Algoritma",
+                contextTitle: "Kasus: Memasak Mie Instan",
+                contextText: "Budi membaca petunjuk di balik kemasan mie: 1) Rebus air hingga mendidih, 2) Masukkan mie, 3) Tunggu 3 menit, 4) Tiriskan dan campur bumbu.",
+                question: "Urutan instruksi langkah demi langkah untuk mencapai tujuan tersebut merepresentasikan...",
+                options: [
+                    "Sebuah algoritma",
+                    "Dekomposisi bahan",
+                    "Abstraksi resep",
+                    "Pengenalan pola memasak"
+                ],
+                correctAnswer: 0
+            },
+            {
+                category: "Abstraksi",
+                contextTitle: "Kasus: Merangkum Novel",
+                contextText: "Kamu diminta merangkum sebuah buku novel setebal 300 halaman menjadi satu paragraf pendek. Paragraf tersebut hanya menceritakan konflik utama tokoh dan penyelesaian akhirnya, tanpa menceritakan detail percakapan sehari-hari atau deskripsi pakaian tokoh.",
+                question: "Pilar berpikir komputasional apa yang paling dominan kamu gunakan saat merangkum?",
+                options: [
+                    "Pemecahan pola",
+                    "Penerapan abstraksi",
+                    "Dekomposisi bab",
+                    "Penulisan algoritma"
+                ],
+                correctAnswer: 1
+            },
+            {
+                category: "Pengenalan Pola",
+                contextTitle: "Kasus: Barisan Bilangan",
+                contextText: "Perhatikan barisan bilangan berikut: 2, 5, 8, 11, ... Terdapat aturan tertentu yang menghubungkan angka-angka tersebut.",
+                question: "Jika kamu diminta menebak angka berikutnya yang akan muncul, proses kognitif utama yang kamu lakukan tergolong sebagai...",
+                options: [
+                    "Dekomposisi matematika",
+                    "Abstraksi angka",
+                    "Proses pengenalan pola",
+                    "Algoritma perhitungan"
+                ],
+                correctAnswer: 2
+            },
+            {
+                category: "Algoritma",
+                contextTitle: "Kasus: Pemrograman Robot",
+                contextText: "Sita menulis instruksi untuk robot pengambil cangkir: 1) Angkat tangan, 2) Buka capit, 3) Maju dua langkah, 4) Tutup capit. Ternyata saat dijalankan, robot menutup capit sebelum tangannya mencapai cangkir sehingga cangkir tidak terambil.",
+                question: "Kesalahan utama pada instruksi Sita berkaitan dengan...",
+                options: [
+                    "Dekomposisi perintah",
+                    "Urutan logis algoritma",
+                    "Kurangnya abstraksi",
+                    "Pengenalan pola robotik"
+                ],
+                correctAnswer: 1
+            },
+            {
+                category: "Dekomposisi",
+                contextTitle: "Kasus: Servis Mesin Mobil",
+                contextText: "Seorang mekanik harus memperbaiki mesin mobil yang mogok. Alih-alih membongkar seluruh bagian mesin secara acak, ia memutuskan untuk memeriksanya bagian per bagian: pertama sistem pembakaran, lalu sistem kelistrikan, dan terakhir sistem bahan bakar.",
+                question: "Cara sistematis mekanik memecah pemeriksaan ini mencerminkan prinsip...",
+                options: [
+                    "Pengenalan pola kerusakan",
+                    "Algoritma perbaikan",
+                    "Abstraksi mesin",
+                    "Dekomposisi sistem besar"
+                ],
+                correctAnswer: 3
+            },
+            {
+                category: "Pengenalan Pola",
+                contextTitle: "Kasus: Filter Email Sampah",
+                contextText: "Sistem email otomatis memindahkan email ke folder 'Spam' jika menemukan ciri-ciri tertentu. Sistem tersebut mengenali struktur kalimat berulang atau kata-kata khas seperti 'Menang Undian', 'Klik Tautan Ini', atau 'Penawaran Spesial'.",
+                question: "Kemampuan komputer mendeteksi email spam didasarkan pada metode...",
+                options: [
+                    "Algoritma enkripsi",
+                    "Pengenalan pola teks",
+                    "Dekomposisi kotak masuk",
+                    "Abstraksi lampiran"
+                ],
+                correctAnswer: 1
+            },
+            {
+                category: "Konsep Dasar",
+                contextTitle: "Definisi Inti",
+                contextText: "Berpikir komputasional (Computational Thinking) bukan berarti berpikir seperti sebuah komputer, melainkan cara manusia memandang dan merumuskan masalah.",
+                question: "Manakah pernyataan yang paling tepat mendeskripsikan hubungan antara manusia dan komputer dalam konteks 'Berpikir Komputasional'?",
+                options: [
+                    "Manusia dipaksa untuk menghitung lebih cepat dari komputer.",
+                    "Manusia memformulasikan masalah agar bisa diselesaikan komputer atau agen lain.",
+                    "Komputer yang memikirkan ide, manusia yang mengetik kodenya.",
+                    "Manusia harus belajar bahasa biner (0 dan 1) untuk berkomunikasi."
+                ],
+                correctAnswer: 1
+            },
+            {
+                category: "Algoritma & Logika",
+                contextTitle: "Kasus: Pemotongan Kayu (Problem Solving)",
+                contextText: "Kibo memiliki stok batang kayu yang masing-masing panjangnya tepat 10 cm. Koko meminta tolong dicarikan kayu dengan ukuran tertentu: ia butuh DUA buah kayu ukuran 4 cm, dan SATU buah kayu ukuran 3 cm.",
+                question: "Berapa jumlah minimal batang kayu (10 cm) utuh milik Kibo yang harus diambil dan dipotong agar semua kebutuhan Koko terpenuhi?",
+                options: [
+                    "Membutuhkan 1 batang kayu",
+                    "Membutuhkan 2 batang kayu",
+                    "Membutuhkan 3 batang kayu",
+                    "Tidak bisa dipotong"
+                ],
+                correctAnswer: 1
+            },
+            {
+                category: "Abstraksi",
+                contextTitle: "Kasus: Simulasi Fisika dalam Game",
+                contextText: "Saat mengembangkan permainan bola sodok (biliar) virtual, pemrogram fokus memasukkan hukum fisika dasar tentang sudut pantulan dan gaya gesek bola di atas meja. Mereka sengaja tidak memprogram detail merk cat pada meja atau bentuk serat kayu pada stik biliar.",
+                question: "Penyederhanaan model ini dilakukan berdasarkan...",
+                options: [
+                    "Dekomposisi objek 3D",
+                    "Pengenalan pola warna",
+                    "Algoritma rendering grafik",
+                    "Prinsip abstraksi esensial"
+                ],
+                correctAnswer: 3
+            },
+            {
+                category: "Algoritma",
+                contextTitle: "Kasus: Pencarian Sistematis",
+                contextText: "Guru meminta mencari murid paling pendek di barisan. Kamu membandingkan murid 1 dan 2, mencatat yang lebih pendek. Lalu murid yang tercatat dibandingkan dengan murid 3, begitu seterusnya hingga akhir barisan.",
+                question: "Langkah-langkah berulang dan sistematis untuk menemukan jawaban pasti ini dinamakan...",
+                options: [
+                    "Abstraksi data fisik",
+                    "Dekomposisi populasi kelas",
+                    "Pelaksanaan algoritma pencarian",
+                    "Pengenalan pola pertumbuhan"
+                ],
+                correctAnswer: 2
+            },
+            {
+                category: "Pengenalan Pola",
+                contextTitle: "Kasus: Identifikasi Fungsi Alat",
+                contextText: "Buku tulis dan binder sama-sama digunakan untuk mencatat. Kalkulator fisik dan aplikasi kalkulator di ponsel sama-sama digunakan untuk menghitung. Payung dan jas hujan sama-sama menahan air.",
+                question: "Jika kita menyadari bahwa benda yang secara fisik berbeda bisa memiliki kategori fungsi dasar yang sama, kita sedang melakukan...",
+                options: [
+                    "Abstraksi bentuk",
+                    "Dekomposisi materi",
+                    "Pengenalan pola fungsi",
+                    "Algoritma pengelompokan"
+                ],
+                correctAnswer: 2
+            },
+            {
+                category: "Dekomposisi",
+                contextTitle: "Kasus: Rekayasa Perangkat Lunak",
+                contextText: "Seorang programmer merancang kode untuk aplikasi pemesanan transportasi online yang sangat besar. Agar tidak bingung, ia membagi proyek menjadi tim berbeda: satu tim mengurus fitur Peta/GPS, satu tim fitur Pembayaran, dan satu tim fitur Chatting.",
+                question: "Strategi membagi aplikasi besar menjadi bagian-bagian kecil (modul) yang mudah dikelola ini mengutamakan...",
+                options: [
+                    "Pengenalan pola koding",
+                    "Penerapan metode dekomposisi",
+                    "Abstraksi antarmuka",
+                    "Algoritma kompilasi"
+                ],
+                correctAnswer: 1
+            },
+            {
+                category: "Algoritma",
+                contextTitle: "Kasus: Instruksi Berurutan (Kopi)",
+                contextText: "Fadli ingin menyeduh kopi. Ia memiliki air panas, kopi bubuk, dan gula. Tujuan algoritma ini harus menghasilkan: secangkir kopi manis yang larut merata.",
+                question: "Manakah urutan instruksi paling logis dan aman agar tujuan tercapai?",
+                options: [
+                    "Masukkan kopi dan gula ke cangkir, tuang air panas, aduk perlahan.",
+                    "Tuang air panas, aduk perlahan, masukkan kopi, masukkan gula.",
+                    "Aduk cangkir kosong, masukkan kopi, tuang air panas, masukkan gula.",
+                    "Masukkan gula dan air panas, aduk, minum lalu makan bubuk kopi."
+                ],
+                correctAnswer: 0
+            },
+            {
+                category: "Abstraksi",
+                contextTitle: "Kasus: Menyaring Informasi Internet",
+                contextText: "Ketika mencari informasi mengenai 'Sejarah Kerajaan Majapahit' di Google, ribuan artikel akan muncul. Namun, kamu hanya membaca bagian Judul dan cuplikan kalimat (snippet) di bawahnya untuk cepat memutuskan apakah link itu perlu diklik atau tidak.",
+                question: "Tindakan 'menyaring' informasi dengan hanya melihat rangkumannya, mengabaikan isi lengkap teks sebelum mengkliknya disebut...",
+                options: [
+                    "Dekomposisi halaman web",
+                    "Pengenalan pola warna link",
+                    "Abstraksi informasi teks",
+                    "Algoritma pencarian Google"
+                ],
+                correctAnswer: 2
+            },
+            {
+                category: "Alat Algoritma",
+                contextTitle: "Terminologi Representasi",
+                contextText: "Dalam ilmu komputer, terdapat alat bantu berupa teks terstruktur (seperti bahasa pemrograman tapi bahasa manusia) dan alat bantu berupa simbol-simbol bangun datar yang dihubungkan dengan panah.",
+                question: "Pseudocode (kode semu) dan Flowchart (diagram alir) paling tepat digunakan untuk mewakili pilar berpikir komputasional yang mana?",
+                options: [
+                    "Tahap dekomposisi sistem",
+                    "Tahapan penyusunan algoritma",
+                    "Tahap abstraksi data",
+                    "Tahap pengenalan pola gambar"
+                ],
+                correctAnswer: 1
+            },
+            {
+                category: "Pengenalan Pola",
+                contextTitle: "Kasus: Algoritma Rekomendasi",
+                contextText: "Aplikasi video pendek seolah-olah 'tahu' video apa yang kamu sukai. Hal ini karena sistem secara otomatis mencatat jenis konten yang kamu tonton sampai habis, yang kamu sukai (like), dan yang kamu lewati (skip) selama seminggu terakhir.",
+                question: "Sistem ini menggunakan data riwayatmu untuk menebak video masa depan. Pilar apa yang mendasari kecerdasan mesin ini?",
+                options: [
+                    "Dekomposisi server video",
+                    "Abstraksi antarmuka aplikasi",
+                    "Pengenalan pola kebiasaan pengguna",
+                    "Algoritma pengacakan video"
+                ],
+                correctAnswer: 2
+            },
+            {
+                category: "Algoritma & Optimasi",
+                contextTitle: "Kasus: Logika Transportasi Penyeberangan",
+                contextText: "Ani diinstruksikan membawa tiga galon kosong menyeberangi jembatan bambu, namun ia hanya kuat membawa maksimal dua galon per perjalanan menyeberang.",
+                question: "Mencari urutan langkah penyeberangan (bolak-balik) agar semua galon pindah dengan jumlah perjalanan paling sedikit merupakan wujud penerapan...",
+                options: [
+                    "Optimasi algoritma langkah",
+                    "Dekomposisi berat galon",
+                    "Abstraksi bentuk jembatan",
+                    "Pengenalan pola langkah kaki"
+                ],
+                correctAnswer: 0
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedOptionIndex = null;
+        let hasAnswered = false;
+        let userAnswers = [];
+
+        // DOM Elements
+        const screens = {
+            start: document.getElementById('start-screen'),
+            quiz: document.getElementById('quiz-screen'),
+            end: document.getElementById('end-screen'),
+            review: document.getElementById('review-screen')
+        };
+        
+        const ui = {
+            scoreDisplay: document.getElementById('score-display'),
+            progressContainer: document.getElementById('progress-container'),
+            progressBar: document.getElementById('progress-bar'),
+            questionTracker: document.getElementById('question-tracker'),
+            
+            categoryBadge: document.getElementById('category-badge'),
+            contextTitle: document.getElementById('question-context-title'),
+            contextText: document.getElementById('question-context-text'),
+            questionText: document.getElementById('question-text'),
+            optionsContainer: document.getElementById('options-container'),
+            
+            feedbackMessage: document.getElementById('feedback-message'),
+            nextBtn: document.getElementById('next-btn'),
+            
+            finalScoreDisplay: document.getElementById('final-score-display'),
+            finalStatsDisplay: document.getElementById('final-stats-display'),
+            reviewContainer: document.getElementById('review-container')
+        };
+
+        function initApp() {
+            // Buttons
+            document.getElementById('start-btn').addEventListener('click', startQuiz);
+            ui.nextBtn.addEventListener('click', handleNextButton);
+            document.getElementById('restart-btn').addEventListener('click', restartQuiz);
+            
+            document.getElementById('review-btn').addEventListener('click', () => {
+                switchScreen('review');
+                buildReviewList();
+            });
+            
+            document.getElementById('close-review-btn').addEventListener('click', () => {
+                switchScreen('end');
+            });
+
+            // Set initial UI state
+            updateScoreDisplay(0);
+        }
+
+        function switchScreen(screenName) {
+            Object.values(screens).forEach(screen => {
+                screen.classList.add('hidden');
+            });
+            screens[screenName].classList.remove('hidden');
+        }
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = [];
+            updateScoreDisplay(0);
+            
+            switchScreen('quiz');
+            ui.progressContainer.classList.remove('hidden');
+            
+            loadQuestion();
+        }
+        
+        function loadQuestion() {
+            hasAnswered = false;
+            selectedOptionIndex = null;
+            
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Update Progress
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            ui.progressBar.style.width = `${progressPercentage}%`;
+            
+            // Format numbers with leading zeros (e.g., 01, 02)
+            const qNum = String(currentQuestionIndex + 1).padStart(2, '0');
+            const totalQ = String(quizData.length).padStart(2, '0');
+            ui.questionTracker.textContent = `SOAL ${qNum} / ${totalQ}`;
+            
+            // Populate Content
+            ui.categoryBadge.textContent = currentQuestion.category;
+            ui.contextTitle.textContent = currentQuestion.contextTitle;
+            
+            // Typewriter effect simulation for context
+            ui.contextText.innerHTML = '<span class="animate-pulse">_</span>';
+            setTimeout(() => {
+                ui.contextText.textContent = currentQuestion.contextText;
+            }, 100);
+
+            ui.questionText.textContent = currentQuestion.question;
+            
+            // Reset lower area UI
+            ui.optionsContainer.innerHTML = '';
+            ui.feedbackMessage.className = 'text-sm font-bold opacity-0 transition-opacity flex-1 font-mono uppercase tracking-wide';
+            ui.nextBtn.classList.add('hidden');
+            
+            // Create Option Buttons
+            currentQuestion.options.forEach((optionText, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-4 rounded-md text-cyber-text flex items-start gap-4 relative overflow-hidden group';
+                
+                // Content of button
+                btn.innerHTML = `
+                    <span class="flex-shrink-0 w-8 h-8 rounded border border-cyber-border/50 flex items-center justify-center font-mono text-sm bg-cyber-bg group-hover:border-cyber-cyan transition-colors z-10">
+                        ${String.fromCharCode(65 + index)}
+                    </span>
+                    <span class="text-sm md:text-base leading-snug mt-1 z-10 flex-1">${optionText}</span>
+                    <div class="absolute inset-0 bg-cyber-cyan/5 w-0 group-hover:w-full transition-all duration-300 z-0 ease-out"></div>
+                `;
+                
+                btn.onclick = () => selectOption(index, btn);
+                ui.optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(index, btnElement) {
+            if (hasAnswered) return;
+            hasAnswered = true;
+            selectedOptionIndex = index;
+            
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = index === currentQuestion.correctAnswer;
+            
+            // Record answer
+            userAnswers.push({
+                questionData: currentQuestion,
+                selectedOption: index,
+                isCorrect: isCorrect
+            });
+
+            // Disable all buttons
+            const allButtons = ui.optionsContainer.querySelectorAll('.option-btn');
+            allButtons.forEach((btn, i) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:not(:disabled)'); // Prevent hover effects
+                
+                if (i === currentQuestion.correctAnswer) {
+                    btn.classList.add('correct');
+                    btn.innerHTML += '<i class="fa-solid fa-check text-emerald-500 absolute right-4 top-1/2 -translate-y-1/2 text-xl z-10"></i>';
+                } else if (i === index && !isCorrect) {
+                    btn.classList.add('wrong');
+                    btn.innerHTML += '<i class="fa-solid fa-xmark text-red-500 absolute right-4 top-1/2 -translate-y-1/2 text-xl z-10"></i>';
+                } else {
+                    btn.style.opacity = '0.5';
+                }
+            });
+
+            // Update UI based on result
+            if (isCorrect) {
+                // Calculate score (e.g., 100 / total questions per correct answer)
+                const pointsPerQuestion = 100 / quizData.length;
+                score += pointsPerQuestion;
+                updateScoreDisplay(Math.round(score));
+                
+                ui.feedbackMessage.innerHTML = '<span class="text-emerald-500"><i class="fa-solid fa-shield-check mr-2"></i> Validasi Berhasil. Logika Tepat.</span>';
+                ui.feedbackMessage.classList.add('opacity-100', 'text-emerald-500');
+            } else {
+                ui.feedbackMessage.innerHTML = '<span class="text-red-500"><i class="fa-solid fa-triangle-exclamation mr-2"></i> Peringatan: Analisis Keliru.</span>';
+                ui.feedbackMessage.classList.add('opacity-100', 'text-red-500');
+            }
+            
+            // Show Next/Finish button
+            if (currentQuestionIndex === quizData.length - 1) {
+                ui.nextBtn.innerHTML = 'Ekstrak Laporan <i class="fa-solid fa-flag-checkered"></i>';
+            } else {
+                ui.nextBtn.innerHTML = 'Proses Berikutnya <i class="fa-solid fa-arrow-right"></i>';
+            }
+            ui.nextBtn.classList.remove('hidden');
+            // Small pop-in animation
+            ui.nextBtn.style.transform = 'scale(0.95)';
+            setTimeout(() => { ui.nextBtn.style.transform = 'scale(1)'; ui.nextBtn.style.transition = 'transform 0.2s'; }, 10);
+        }
+
+        function updateScoreDisplay(newScore) {
+            // Animate score counting up
+            let currentDisplay = parseInt(ui.scoreDisplay.textContent) || 0;
+            const targetScore = newScore;
+            
+            if (currentDisplay === targetScore) return;
+            
+            const duration = 500;
+            const steps = 10;
+            const stepTime = Math.abs(Math.floor(duration / steps));
+            const increment = (targetScore - currentDisplay) / steps;
+            
+            let timer = setInterval(() => {
+                currentDisplay += increment;
+                if ((increment > 0 && currentDisplay >= targetScore) || (increment < 0 && currentDisplay <= targetScore)) {
+                    clearInterval(timer);
+                    currentDisplay = targetScore;
+                }
+                ui.scoreDisplay.textContent = Math.round(currentDisplay).toString().padStart(2, '0');
+            }, stepTime);
+        }
+
+        function handleNextButton() {
+            if (currentQuestionIndex < quizData.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            switchScreen('end');
+            ui.progressContainer.classList.add('hidden');
+            ui.progressBar.style.width = '100%';
+            
+            const finalScorePercentage = Math.round((score / 100) * 100);
+            const correctCount = userAnswers.filter(ans => ans.isCorrect).length;
+            
+            ui.finalScoreDisplay.textContent = `${finalScorePercentage}%`;
+            ui.finalStatsDisplay.textContent = `Menjawab ${correctCount} dari ${quizData.length} dengan benar`;
+            
+            // Color based on performance
+            if (finalScorePercentage >= 80) {
+                ui.finalScoreDisplay.className = 'text-5xl font-bold text-emerald-500 mb-2 drop-shadow-[0_0_10px_rgba(16,185,129,0.5)]';
+            } else if (finalScorePercentage >= 60) {
+                ui.finalScoreDisplay.className = 'text-5xl font-bold text-cyber-cyan mb-2 drop-shadow-[0_0_10px_rgba(6,182,212,0.5)]';
+            } else {
+                ui.finalScoreDisplay.className = 'text-5xl font-bold text-cyber-orange mb-2 drop-shadow-[0_0_10px_rgba(249,115,22,0.5)]';
+            }
+        }
+
+        function buildReviewList() {
+            ui.reviewContainer.innerHTML = '';
+            
+            userAnswers.forEach((ans, index) => {
+                const qData = ans.questionData;
+                const isCorrect = ans.isCorrect;
+                
+                const itemDiv = document.createElement('div');
+                itemDiv.className = `p-4 rounded-lg border ${isCorrect ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-red-500/10 border-red-500/30'} flex flex-col gap-2`;
+                
+                const headerClass = isCorrect ? 'text-emerald-400' : 'text-red-400';
+                const iconClass = isCorrect ? 'fa-check' : 'fa-xmark';
+                
+                itemDiv.innerHTML = `
+                    <div class="flex items-center gap-2 font-mono text-xs uppercase mb-1 ${headerClass} font-bold">
+                        <i class="fa-solid ${iconClass}"></i> Soal ${index + 1} | ${qData.category}
+                    </div>
+                    <p class="text-sm font-medium text-white mb-2">${qData.question}</p>
+                    
+                    <div class="text-xs text-cyber-muted flex flex-col gap-1">
+                        <p><span class="text-cyber-border">Jawabanmu:</span> ${qData.options[ans.selectedOption] || '<span class="italic">Tidak menjawab</span>'}</p>
+                        ${!isCorrect ? `<p><span class="text-cyber-cyan">Seharusnya:</span> ${qData.options[qData.correctAnswer]}</p>` : ''}
+                    </div>
+                `;
+                
+                ui.reviewContainer.appendChild(itemDiv);
+            });
+        }
+
+        function restartQuiz() {
+            startQuiz();
+        }
+
+        // Initialize when DOM is ready
+        window.addEventListener('DOMContentLoaded', initApp);
+
+    </script>
+</body>
+</html>
